@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.log
+*.password
+.env*
+*.ora
+*.dmp
+*.zip
+*.tar.gz
