@@ -96,8 +96,16 @@ def main():
             require(args.existing_nts and 'USER=YES:N:OPEN' in s,'Проверьте существующий NTS. Для добавления прав используйте --existing-nts. Пароль не изменяется.')
         else:
             require('PREFIX=[]' in s,'Создание NTS при текущем префиксе невозможнo. Проверьте stage и перезапуск.')
-            pw=getpass.getpass('Новый пароль NTS (14–30 символов): ')
-            require(re.fullmatch(r'[A-Za-z0-9_#!@.%-]{14,30}',pw) and pw==getpass.getpass('Повторите пароль: '),'Пароли не совпадают или недопустимые символы. Разрешены A-Z a-z 0-9 _#!@.%-')
+            while True:
+                pw=getpass.getpass('Новый пароль NTS (8–30 символов): ')
+                if not 8 <= len(pw) <= 30:
+                    print('Длина пароля должна быть от 8 до 30 символов.')
+                elif not re.fullmatch(r'[A-Za-z0-9_#!@.%-]+',pw):
+                    print('Разрешены A-Z a-z 0-9 _#!@.%-')
+                elif pw != getpass.getpass('Повторите пароль: '):
+                    print('Пароли не совпадают. Введите заново.')
+                else:
+                    break
             sql(f'create user NTS identified by "{pw}" container=all;',pw)
         statements=['alter user NTS default tablespace PLAZA container=current;','alter user NTS temporary tablespace TEMP container=current;','grant create session to NTS container=current;']
         if args.any_synonym: statements.append('grant create any synonym to NTS container=current;')
